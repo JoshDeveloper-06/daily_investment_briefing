@@ -28,7 +28,10 @@ html{scroll-behavior:smooth}
 .market-chip.down-bg{background:rgba(88,166,255,0.15);border-color:rgba(88,166,255,0.30)}
 .up-val{color:#ff6b6b;font-weight:700}.down-val{color:#58a6ff;font-weight:700}
 .cu{color:#ff6b6b}.cd{color:#58a6ff}
-.toc-grp{align-self:center;font-size:11px;font-weight:700;color:var(--yellow);background:rgba(210,153,34,.12);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.toc-grp{align-self:center;font:inherit;font-size:12px;font-weight:700;color:var(--yellow);background:rgba(210,153,34,.12);border:1px solid rgba(210,153,34,.35);border-radius:6px;padding:3px 9px;white-space:nowrap;cursor:pointer}
+.toc-grp:hover,.toc-grp.on{background:rgba(210,153,34,.28)}
+.toc-sub{display:none}.toc-sub.open{display:contents}
+.section{scroll-margin-top:96px}
 .toc-sep{flex-basis:1px;width:1px;background:var(--border);margin:2px 6px;align-self:stretch}
 .toc{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px;background:#0d1117;border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.4)}
 .toc a{color:var(--text-muted);text-decoration:none;font-size:12px;font-weight:500;padding:4px 8px;border-radius:6px;white-space:nowrap;transition:background .15s,color .15s}
@@ -219,17 +222,21 @@ footer{background:#0d1117;border-top:1px solid var(--border);color:var(--text-mu
   
 </div>
 <nav class="toc">
-  <span class="toc-grp">시황분석</span>
-  <a href="#sec-kospi-chart">📊 1.코스피차트</a>
-  <a href="#sec-market">📊 2.증시현황</a>
-  <a href="#sec-marketdata">📈 3.마켓데이터</a>
+  <button type="button" class="toc-grp" data-grp="a" data-label="시황분석" onclick="tocGo('a','sec-kospi-chart')">시황분석 ▸</button>
+  <span class="toc-sub" data-grp="a">
+    <a href="#sec-kospi-chart">📊 1.코스피차트</a>
+    <a href="#sec-market">📊 2.증시현황</a>
+    <a href="#sec-marketdata">📈 3.마켓데이터</a>
+  </span>
   <span class="toc-sep"></span>
-  <span class="toc-grp">한경요약</span>
-  <a href="#sec-a1">📰 4.A1면</a>
-  <a href="#sec-innovation">🚀 5.이노베이션</a>
-  <a href="#sec-bizmarket">✨ 6.비즈&마켓</a>
-  <a href="#sec-koreamarket">📈 7.코리아마켓</a>
-  <a href="#sec-premium">💎 8.프리미엄단독</a>
+  <button type="button" class="toc-grp" data-grp="b" data-label="한경요약" onclick="tocGo('b','sec-a1')">한경요약 ▸</button>
+  <span class="toc-sub" data-grp="b">
+    <a href="#sec-a1">📰 4.A1면</a>
+    <a href="#sec-innovation">🚀 5.이노베이션</a>
+    <a href="#sec-bizmarket">✨ 6.비즈&마켓</a>
+    <a href="#sec-koreamarket">📈 7.코리아마켓</a>
+    <a href="#sec-premium">💎 8.프리미엄단독</a>
+  </span>
   <span class="toc-sep"></span>
   <a href="#sec-naver">🌐 9.네이버뉴스</a>
   <span class="toc-sep"></span>
@@ -474,6 +481,18 @@ function switchMd(idx) {
     b.classList.toggle('active', b.dataset.md === idx));
   document.querySelectorAll('.md-pane').forEach(pane =>
     pane.style.display = (pane.dataset.md === idx) ? '' : 'none');
+}
+
+// 목차 그룹 버튼: 누르면 그룹의 첫 섹션으로 이동하고 그 그룹의 세부 링크(1~3 / 4~8)를 펼친다(다른 그룹은 접는다)
+function tocGo(grp, id) {
+  document.querySelectorAll('.toc-sub').forEach(e => e.classList.toggle('open', e.dataset.grp === grp));
+  document.querySelectorAll('.toc-grp').forEach(b => {
+    const on = b.dataset.grp === grp;
+    b.classList.toggle('on', on);
+    b.textContent = b.dataset.label + (on ? ' ▾' : ' ▸');
+  });
+  const t = document.getElementById(id);
+  if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function switchLd(idx) {
