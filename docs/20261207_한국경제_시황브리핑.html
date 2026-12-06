@@ -483,14 +483,19 @@ function switchMd(idx) {
     pane.style.display = (pane.dataset.md === idx) ? '' : 'none');
 }
 
-// 목차 그룹 버튼: 누르면 그룹의 첫 섹션으로 이동하고 그 그룹의 세부 링크(1~3 / 4~8)를 펼친다(다른 그룹은 접는다)
+// 목차 그룹 버튼: 접힌 그룹을 누르면 그룹의 첫 섹션으로 이동하고 세부 링크(1~3 / 4~8)를 펼친다(다른 그룹은 접는다).
+// 이미 펼쳐진 그룹을 다시 누르면 그 그룹만 접고, 스크롤은 움직이지 않는다.
 function tocGo(grp, id) {
-  document.querySelectorAll('.toc-sub').forEach(e => e.classList.toggle('open', e.dataset.grp === grp));
+  const cur = document.querySelector('.toc-sub[data-grp="' + grp + '"]');
+  const wasOpen = !!(cur && cur.classList.contains('open'));
+  const openGrp = wasOpen ? null : grp;
+  document.querySelectorAll('.toc-sub').forEach(e => e.classList.toggle('open', e.dataset.grp === openGrp));
   document.querySelectorAll('.toc-grp').forEach(b => {
-    const on = b.dataset.grp === grp;
+    const on = b.dataset.grp === openGrp;
     b.classList.toggle('on', on);
     b.textContent = b.dataset.label + (on ? ' ▾' : ' ▸');
   });
+  if (wasOpen) return;
   const t = document.getElementById(id);
   if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
